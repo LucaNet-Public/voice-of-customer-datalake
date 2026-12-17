@@ -93,10 +93,10 @@ export default function FeedbackSplitReview({ id, preview, children }: ReviewPro
               </div>
               {evidence.map(({ quote, position }) => (
                 <div key={position} className="space-y-2 border-l-2 border-border-strong pl-3">
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap text-text">{quote}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap text-text">{quote.trim()}</p>
                   {editing && (
                     <label className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                      Passage {position + 1} assigned to
+                      Sentence {position + 1} assigned to
                       <select
                         className="select w-auto"
                         value={topic}

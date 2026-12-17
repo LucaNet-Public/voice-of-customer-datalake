@@ -48,7 +48,13 @@ function feedbackItems(item, { titles, passages }) {
   const { split_preview, ...submission } = item;
   if (titles.length === 1) return [submission];
   return titles.map((title, index) => {
-    const text = passages.filter(p => p.topic === index + 1).map(p => p.quote).join('\n\n');
+    const excerpts = [];
+    for (const [position, passage] of passages.entries()) {
+      if (passage.topic !== index + 1) continue;
+      if (passages[position - 1]?.topic === passage.topic) excerpts[excerpts.length - 1] += passage.quote;
+      else excerpts.push(passage.quote);
+    }
+    const text = excerpts.map(excerpt => excerpt.trim()).join('\n\n');
     const request = /Please add SSO|need a way to export comments/u.test(text);
     return {
       feedback_id: item.feedback_id + '-' + (index + 1),

@@ -18,6 +18,8 @@ describe('dev mock: feedback split review', { skip: !available }, () => {
     const sample = 'pendo-multi'
     const original = await read('/feedback/' + sample)
     const decision = { sample, ...original.split_preview }
+    assert.deepEqual(decision.grouping.passages.map(p => p.topic), [1, 1, 2, 2, 1])
+    assert.equal(decision.grouping.passages.map(p => p.quote).join(''), original.original_text)
     decision.grouping.titles[0] = 'CSV limit'
     assert.equal((await review({ ...decision, revision: 'stale' }))[0], 400)
     assert.equal((await read('/feedback?source=Pendo')).total, 2)
@@ -46,6 +48,7 @@ describe('dev mock: feedback split review', { skip: !available }, () => {
     const sample = 'inbox-multi'
     const original = await read('/feedback/' + sample)
     const { revision, grouping } = original.split_preview
+    assert.deepEqual(grouping.passages.map(p => p.topic), [1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1])
     const passages = grouping.passages.map(p => ({ ...p, topic: 1 }))
     const [status] = await review({ sample, revision, grouping: { titles: ['Whole submission'], passages } })
     assert.equal(status, 200)

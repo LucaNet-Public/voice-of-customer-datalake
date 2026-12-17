@@ -11,12 +11,14 @@ from time import perf_counter
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lambda'))
 
 from shared.feedback_split_preview import (
+    MAX_PASSAGES,
     MAX_PREVIEW_CHARS,
     PROMPT_VERSION,
     SYSTEM_PROMPT,
     Preview,
     model_prompt,
     preview_grouping,
+    sentence_spans,
     validate_grouping,
 )
 from shared.ingest_schemas import IngestMessage
@@ -30,7 +32,7 @@ SAMPLES = {
             'For the export issue, the error shows up as soon as I click Download.',
         ),
         ('CSV export fails above 10,000 rows', 'SSO for contractors'),
-        (1, 2, 1),
+        ((1, 5), (3,)),
     ),
     'pendo-single': (
         'Pendo',
@@ -58,7 +60,7 @@ SAMPLES = {
             'For the dashboard issue, the chart only updates after we refresh the whole page. Thanks.',
         ),
         ('Saved dashboard shows mismatched periods', 'Bulk export of comments'),
-        (1, 1, 2, 1),
+        ((2, 10), (7,)),
     ),
     'inbox-ambiguous': (
         'Shared feedback inbox',
@@ -77,11 +79,10 @@ def _sample(sample_id: str) -> tuple[IngestMessage, str]:
         'created_at': '2026-01-01T00:00:00Z',
         'text': '\n\n'.join(passages),
     })
-    proposed_passages = [
-        {'topic': topic, 'quote': quote}
-        for quote, topic in zip(passages, assignments, strict=True)
-    ] if titles else []
-    sample_proposal = json.dumps({'titles': titles, 'passages': proposed_passages})
+    sample_proposal = json.dumps({'items': [
+        {'title': title, 'starts': starts}
+        for title, starts in zip(titles, assignments, strict=True)
+    ]})
     return record, sample_proposal
 
 
@@ -141,7 +142,7 @@ def main() -> None:
         origin = 'reviewer'
     elif args.model_id:
         response = None
-        if len(record.text) <= MAX_PREVIEW_CHARS:
+        if len(record.text) <= MAX_PREVIEW_CHARS and 2 <= len(sentence_spans(record.text)) <= MAX_PASSAGES:
             response, metrics = _model_response(record.text, args.model_id)
         preview = preview_grouping(record.text, response)
         origin = 'bedrock'

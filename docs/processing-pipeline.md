@@ -118,6 +118,15 @@ complete text and the other items. The original stays out of the list and search
 Decisions survive a browser refresh and reset when the mock server restarts. Single-topic
 and ambiguous examples open as ordinary reviews. No live feedback is changed.
 
+VoC numbers sentences in source order, preserving paragraph breaks and list items for context.
+The model returns a title and the sentence numbers where each topic begins or resumes.
+VoC takes each sentence from the original text and assigns it to the most recent topic.
+The first topic includes any introduction, and the last includes the closing remarks.
+Reviewers can move a single sentence between items or create a new item from it.
+Sentence breaks are heuristic. Check abbreviations and unpunctuated text during review.
+Unknown or conflicting sentence numbers, more than 48 sentences, or more than 8,000 characters
+keep the submission together.
+
 The local mock uses `voc-datalake/.venv/bin/python`. Set `VOC_SPLIT_PREVIEW_PYTHON` before
 starting VoC to use a Python environment from another checkout.
 
