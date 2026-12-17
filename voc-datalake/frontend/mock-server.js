@@ -27,7 +27,7 @@ import { handleParticipantsRoutes } from './mock-participants.js';
 import { handleFeatureRequestRoutes } from './mock-feature-requests.js';
 import { handleDataQualityRoutes, stampBands } from './mock-data-quality.js';
 import { handleFeedbackCatalogueRoutes } from './mock-feedback-catalogue.js';
-import { handleFeedbackSplitPreview } from './mock-feedback-split-preview.js';
+import { handleFeedbackSplitPreview, splitPreviewFeedback } from './mock-feedback-split-preview.js';
 import { handlePersonaRoutes } from './mock-personas.js';
 import { radarBrandError } from './mock-radar-brands.js';
 import {
@@ -157,6 +157,13 @@ const MOCK_CATEGORY_SENTIMENT = {
 
 // Per-source totals of `GET /metrics/sources`; they add up to the summary's 1,247 too.
 const MOCK_SOURCE_COUNTS = { webscraper: 523, manual_import: 412, s3_import: 248, github_issues: 64 };
+// Each synthetic submission replaces one generated review, including in the source totals.
+const pilotFeedback = await splitPreviewFeedback();
+for (const item of pilotFeedback) {
+  MOCK_SOURCE_COUNTS.webscraper -= 1;
+  MOCK_SOURCE_COUNTS[item.source_platform] = (MOCK_SOURCE_COUNTS[item.source_platform] ?? 0) + 1;
+}
+mockFeedback.push(...pilotFeedback);
 const MOCK_URGENT_COUNT = 23;
 // The summary's total: every review the category fixture counts (the sources above add up to it too).
 const MOCK_TOTAL_FEEDBACK = Object.values(MOCK_CATEGORY_SENTIMENT)

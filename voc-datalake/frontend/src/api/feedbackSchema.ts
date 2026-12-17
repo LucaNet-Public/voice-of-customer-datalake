@@ -49,6 +49,28 @@ export const CategoryOverrideSchema = z.object({
 
 export type CategoryOverride = z.infer<typeof CategoryOverrideSchema>
 
+const splitPreviewSchema = z.object({
+  revision: z.string().min(1),
+  grouping: z.object({
+    titles: z.array(z.string().min(1)).min(2).max(8),
+    passages: z.array(z.object({ topic: z.number().int().positive(), quote: z.string().min(1) })).min(2).max(48),
+  }).refine(({ titles, passages }) => titles.every((_title, index) => passages.some(p => p.topic === index + 1))
+    && passages.every(p => p.topic <= titles.length)),
+})
+
+export type SplitPreview = z.infer<typeof splitPreviewSchema>
+
+/** Match quotes in order, allowing only whitespace between them, as in the processor. */
+function matchesSubmission(text: string, preview: SplitPreview): boolean {
+  const end = preview.grouping.passages.reduce((cursor, { quote }) => {
+    if (cursor < 0 || !quote.trim()) return -1
+    const start = text.indexOf(quote, cursor)
+    if (start < 0 || text.slice(cursor, start).trim()) return -1
+    return start + quote.length
+  }, 0)
+  return end >= 0 && text.slice(end).trim() === ''
+}
+
 /**
  * Schema for a single feedback item.
  *
@@ -104,10 +126,18 @@ function emptyAsUndefined(map: Record<string, string>): Record<string, string> |
 
 /** Normalize a single raw feedback item, coercing numeric fields. */
 export function normalizeFeedbackItem(raw: unknown): FeedbackItem {
-  return FeedbackItemSchema.parse(raw)
+  const item = FeedbackItemSchema.parse(raw)
+  if (import.meta.env.DEV && item.pii_policy !== 'summary_only'
+    && typeof raw === 'object' && raw !== null && 'split_preview' in raw) {
+    const proposal = splitPreviewSchema.safeParse(raw.split_preview)
+    if (proposal.success && matchesSubmission(item.original_text, proposal.data)) {
+      return { ...item, split_preview: proposal.data }
+    }
+  }
+  return item
 }
 
 /** Normalize a list of raw feedback items, coercing numeric fields. */
 export function normalizeFeedbackItems(items: readonly unknown[]): FeedbackItem[] {
-  return items.map((item) => FeedbackItemSchema.parse(item))
+  return items.map(normalizeFeedbackItem)
 }

@@ -8,9 +8,7 @@
  * @module pages/Categories
  */
 
-import { lazy, Suspense, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Split } from 'lucide-react'
+import { useState } from 'react'
 import { getDateRangeParams } from '../../api/client'
 import type { FeedbackItem } from '../../api/types'
 import { useConfigStore } from '../../store/configStore'
@@ -114,17 +112,7 @@ function AnalyticsCards({ analytics, filters }: Readonly<{ analytics: CategoryAn
   )
 }
 
-const FeedbackSplitPreview = lazy(() => import('./FeedbackSplitPreview'))
-
 export default function Categories() {
-  const [params] = useSearchParams()
-  if (import.meta.env.DEV && params.get('view') === 'split-preview') {
-    return <Suspense fallback={<CenteredSpinner />}><FeedbackSplitPreview /></Suspense>
-  }
-  return <CategoriesOverview />
-}
-
-function CategoriesOverview() {
   const { t } = useTranslation(['common', 'categories'])
   const { timeRange, customDays, dateBasis, config } = useConfigStore()
   const dateParams = getDateRangeParams(timeRange, customDays, dateBasis)
@@ -171,12 +159,6 @@ function CategoriesOverview() {
         title={t('categories:title')}
         subtitle={t('categories:subtitle')}
         onExport={exportPdf}
-        actions={import.meta.env.DEV && (
-          <Link to="/categories?view=split-preview" className="btn btn-secondary btn-sm">
-            <Split size={14} aria-hidden="true" />
-            Split preview
-          </Link>
-        )}
       />
 
       <ScopeNotice />

@@ -107,11 +107,15 @@ CSV dataset row the uploader confirmed as an update ([csv-import.md](csv-import.
 
 ### Local feedback split preview
 
-Start VoC with `npm run dev`, then open **Categories → Split preview**. Choose a sample to see
-its original passages alongside the proposed items. You can rename items, reassign passages,
-keep the submission together, and validate your grouping. VoC uses the Python development
-environment at `voc-datalake/.venv/bin/python`. Set `VOC_SPLIT_PREVIEW_PYTHON` before starting
-VoC to use a Python environment from another checkout.
+Start VoC with `npm run dev` and open **Categories**. With the Python development environment
+installed, the local mock API loads four synthetic Pendo and shared inbox submissions into the
+feedback list. The two multi-topic records show **2 proposed items**. Open either review to see
+the proposed titles and supporting passages. Edit the grouping, accept it, or keep the submission
+together. The preview checks the decision against the source revision and discards it when the
+review closes. The single-topic and ambiguous examples open as ordinary reviews.
+
+The local mock uses `voc-datalake/.venv/bin/python`. Set `VOC_SPLIT_PREVIEW_PYTHON` before
+starting VoC to use a Python environment from another checkout.
 
 For command-line review, run the pilot from `voc-datalake/` with the development environment installed.
 

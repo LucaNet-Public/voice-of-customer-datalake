@@ -138,6 +138,32 @@ describe('FeedbackDetail', () => {
     mockGetSimilarFeedback.mockResolvedValue(mockSimilarFeedback)
   })
 
+  it('shows a proposal immediately and keeps edits attached to their source passages', async () => {
+    const user = userEvent.setup()
+    mockGetFeedbackById.mockResolvedValue({
+      ...mockFeedback,
+      original_text: 'CSV fails.\n\nAdd SSO.\n\nRetry works.',
+      split_preview: {
+        revision: 'example',
+        grouping: {
+          titles: ['CSV error', 'Contractor sign-in'],
+          passages: [
+            { topic: 1, quote: 'CSV fails.' }, { topic: 2, quote: 'Add SSO.' }, { topic: 1, quote: 'Retry works.' },
+          ],
+        },
+      },
+    })
+    renderDetail()
+    expect(await screen.findByRole('heading', { name: '2 proposed items from one submission' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Edit grouping' }))
+    await user.selectOptions(screen.getByLabelText('Passage 3 assigned to'), 'new')
+    await user.selectOptions(screen.getByLabelText('Passage 2 assigned to'), '1')
+    expect(screen.getByLabelText('Item 2 title')).toHaveValue('Retry works.')
+    expect(screen.getByLabelText('Passage 3 assigned to')).toHaveValue('2')
+    await user.click(screen.getByRole('button', { name: 'Restore proposal' }))
+    expect(screen.getByRole('heading', { name: 'Contractor sign-in' })).toBeVisible()
+  })
+
   describe('similar feedback & a11y', () => {
     it('shows similar items after expanding, and an empty state when there are none', async () => {
       const user = userEvent.setup()

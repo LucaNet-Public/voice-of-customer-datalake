@@ -151,6 +151,7 @@ def main() -> None:
     print(json.dumps({
         'sample': record.id,
         'source': record.source_platform,
+        'original_text': record.text,
         'revision': revision,
         'origin': origin,
         'reason': preview.reason,

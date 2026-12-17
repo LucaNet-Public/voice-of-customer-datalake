@@ -8,7 +8,7 @@ import type { ErasedEvidence } from './erasedEvidence'
 import type { MethodologyBlock } from './methodologySchema'
 // The credential vocabulary lives with its schema for the same reason: the
 // declared type and the runtime validation cannot drift apart.
-import type { CategoryOverride } from './feedbackSchema'
+import type { CategoryOverride, SplitPreview } from './feedbackSchema'
 import type { UsefulnessBand } from './feedbackFacets'
 
 export interface FeedbackItem {
@@ -59,6 +59,8 @@ export interface FeedbackItem {
   usefulness?: UsefulnessBand
   /** The last in-place change (`PUT /feedback/{id}/…`, Data Explorer); absent for an item never edited. */
   updated_at?: string
+  /** Local synthetic submissions can include a reviewable proposal. */
+  split_preview?: SplitPreview
 }
 
 /** Where a CSV column goes on upload: a field, `metadata`, `ignore`, or `dimension:<key>`. */

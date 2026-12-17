@@ -23,6 +23,21 @@ function rawItem(overrides: Record<string, unknown> = {}): Record<string, unknow
 }
 
 describe('normalizeFeedbackItem', () => {
+  it('shows only proposals matching the retained source text, with summary-only feedback excluded', () => {
+    const split = {
+      revision: 'example',
+      grouping: {
+        titles: ['Export error', 'Single sign-on'],
+        passages: [{ topic: 1, quote: 'Export fails.' }, { topic: 2, quote: 'Add SSO.' }],
+      },
+    }
+    const record = rawItem({ original_text: 'Export fails.\n\nAdd SSO.', split_preview: split })
+    expect(normalizeFeedbackItems([record])[0]?.split_preview).toStrictEqual(split)
+    expect(normalizeFeedbackItem({ ...record, original_text: 'Edited' }).split_preview).toBeUndefined()
+    expect(normalizeFeedbackItem({ ...record, pii_policy: 'summary_only' }).split_preview).toBeUndefined()
+    expect(normalizeFeedbackItem({ ...record, split_preview: {} }).split_preview).toBeUndefined()
+  })
+
   it('coerces a string sentiment_score to a number', () => {
     const item = normalizeFeedbackItem(rawItem({ sentiment_score: '0.9' }))
     expect(item.sentiment_score).toBeCloseTo(0.9, 10)

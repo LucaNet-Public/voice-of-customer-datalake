@@ -49,6 +49,11 @@ function formatSourceName(source: string, t: TFunction<'components'>, labels: Di
   return labels.source(source)
 }
 
+function SplitNotice({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
+  if (!import.meta.env.DEV || !feedback.split_preview) return null
+  return <span className="badge badge-info">{feedback.split_preview.grouping.titles.length} proposed items</span>
+}
+
 function CompactCard({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
   const { t, i18n } = useTranslation('components')
   return (
@@ -71,6 +76,7 @@ function CompactCard({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
               </span>
             )}
             <ReviewSentimentBadge sentiment={feedback.sentiment_label} score={feedback.sentiment_score} />
+            <SplitNotice feedback={feedback} />
             <UsefulnessBadge band={feedback.usefulness} />
             <span
               className="text-xs text-muted"
@@ -174,6 +180,7 @@ function CardTags({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3">
       <span className="badge badge-accent">{labels.category(feedback.category)}</span>
+      <SplitNotice feedback={feedback} />
       <ManualCategoryBadge feedback={feedback} />
       {feedback.subcategory && <LabelBadge>{labels.subcategory(feedback.subcategory, feedback.category)}</LabelBadge>}
       {knownJourneyStage(feedback.journey_stage) === undefined ? null : <LabelBadge>{labels.plain(feedback.journey_stage)}</LabelBadge>}

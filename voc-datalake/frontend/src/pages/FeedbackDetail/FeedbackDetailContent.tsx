@@ -23,6 +23,7 @@ import TagsSection from './FeedbackTags'
 import { SimilarFeedbackSection } from './FeedbackDetailSections'
 import { cleanFeedbackText } from '../../utils/cleanReviewText'
 import { metricsKeys } from '../../api/queryKeys'
+import FeedbackSplitReview from './FeedbackSplitReview'
 
 type FeedbackDetailVariant = 'page' | 'modal'
 
@@ -81,7 +82,11 @@ export function ReviewDetailCard({ feedback: stored, level, onOpenTag, radarBran
     <div className="card">
       <FeedbackHeader feedback={feedback} level={level} radarBrand={radarBrand} />
       <RatingDisplay rating={feedback.rating} />
-      <OriginalTextSection feedback={feedback} />
+      {import.meta.env.DEV && ours && stored.split_preview ? (
+        <FeedbackSplitReview key={stored.split_preview.revision} id={stored.feedback_id} preview={stored.split_preview}>
+          <OriginalTextSection feedback={feedback} />
+        </FeedbackSplitReview>
+      ) : <OriginalTextSection feedback={feedback} />}
       {showsQuote(feedback) && (
         <blockquote className="border-l-4 border-accent pl-4 mb-6 italic text-text">
           "{feedback.direct_customer_quote}"
