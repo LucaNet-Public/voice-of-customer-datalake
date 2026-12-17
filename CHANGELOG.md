@@ -17,6 +17,12 @@ the platform package version.
 
 ## [Unreleased]
 
+### Added
+
+- In local development, reviewers can [preview a feedback split](docs/processing-pipeline.md#local-feedback-split-preview)
+  in Categories, move sentences between items and open each accepted item alongside its original submission.
+  The preview uses synthetic examples and keeps decisions in memory.
+
 ## [6.05.00] - 2026-11-11
 
 The repository's tooling needs Node.js 24, and the minimatch and fast-xml-parser security alerts are fixed.
