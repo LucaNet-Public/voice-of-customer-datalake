@@ -107,7 +107,13 @@ CSV dataset row the uploader confirmed as an update ([csv-import.md](csv-import.
 
 ### Local feedback split preview
 
-Run the pilot from `voc-datalake/` with the development environment installed.
+Start VoC with `npm run dev`, then open **Categories → Split preview**. Choose a sample to see
+its original passages alongside the proposed items. You can rename items, reassign passages,
+keep the submission together, and validate your grouping. VoC uses the Python development
+environment at `voc-datalake/.venv/bin/python`. Set `VOC_SPLIT_PREVIEW_PYTHON` before starting
+VoC to use a Python environment from another checkout.
+
+For command-line review, run the pilot from `voc-datalake/` with the development environment installed.
 
 ```bash
 .venv/bin/python scripts/feedback-split-preview.py pendo-multi > preview.json

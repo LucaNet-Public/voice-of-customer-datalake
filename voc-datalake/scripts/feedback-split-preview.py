@@ -117,7 +117,7 @@ def _model_response(text: str, model_id: str) -> tuple[str | None, dict]:
 
 
 def _load_review(path: Path, record: IngestMessage, revision: str) -> Preview:
-    review = json.loads(path.read_text(encoding='utf-8'))
+    review = json.load(sys.stdin) if path == Path('-') else json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(review, dict) or review.get('sample') != record.id or review.get('revision') != revision:
         raise ValueError('This review is for a different source record or revision. Generate a fresh preview.')
     return Preview(validate_grouping(record.text, review.get('grouping')), 'reviewed_locally')
@@ -128,7 +128,7 @@ def main() -> None:
     parser.add_argument('sample', choices=SAMPLES, help='Built-in synthetic source record')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--model-id', help='Call Bedrock in the configured AWS profile and region')
-    mode.add_argument('--review', type=Path, help='Validate a grouping edited in a preview JSON file')
+    mode.add_argument('--review', type=Path, help='Validate an edited preview JSON file, or - for stdin')
     args = parser.parse_args()
     record, sample_proposal = _sample(args.sample)
     revision = hashlib.sha256(record.model_dump_json(exclude_none=True).encode()).hexdigest()

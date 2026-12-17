@@ -5,6 +5,7 @@
  */
 
 import { FileDown } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export function CenteredSpinner() {
@@ -16,12 +17,13 @@ export function CenteredSpinner() {
 }
 
 export function ExportPageHeader({
-  title, subtitle, onExport, exportDisabled = false,
+  title, subtitle, onExport, exportDisabled = false, actions,
 }: {
   readonly title: string
   readonly subtitle: string
   readonly onExport: () => void
   readonly exportDisabled?: boolean
+  readonly actions?: ReactNode
 }) {
   const { t } = useTranslation('common')
   return (
@@ -30,16 +32,19 @@ export function ExportPageHeader({
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-strong">{title}</h1>
         <p className="text-sm text-muted mt-1">{subtitle}</p>
       </div>
-      <button
-        type="button"
-        onClick={onExport}
-        disabled={exportDisabled}
-        className="btn btn-secondary btn-sm self-start sm:self-auto whitespace-nowrap"
-        title={t('exportPdfTooltip')}
-      >
-        <FileDown size={14} aria-hidden="true" />
-        {t('exportPdf')}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {actions}
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={exportDisabled}
+          className="btn btn-secondary btn-sm whitespace-nowrap"
+          title={t('exportPdfTooltip')}
+        >
+          <FileDown size={14} aria-hidden="true" />
+          {t('exportPdf')}
+        </button>
+      </div>
     </div>
   )
 }

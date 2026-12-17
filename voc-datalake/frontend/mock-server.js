@@ -27,6 +27,7 @@ import { handleParticipantsRoutes } from './mock-participants.js';
 import { handleFeatureRequestRoutes } from './mock-feature-requests.js';
 import { handleDataQualityRoutes, stampBands } from './mock-data-quality.js';
 import { handleFeedbackCatalogueRoutes } from './mock-feedback-catalogue.js';
+import { handleFeedbackSplitPreview } from './mock-feedback-split-preview.js';
 import { handlePersonaRoutes } from './mock-personas.js';
 import { radarBrandError } from './mock-radar-brands.js';
 import {
@@ -1340,6 +1341,7 @@ function handleDomainModules(req, res, url) {
     || handleDimensionRoutes(req, res, url, send, shared)
     || handleDataQualityRoutes(req, res, url, send, shared)
     || handleFeedbackCatalogueRoutes(req, res, url, send)
+    || handleFeedbackSplitPreview(req, res, url, send, shared)
     || handleScopeRoutes(req, res, url, send, shared)
     || handleAssistJobRoutes(req, res, url, send)
     || handleImportHistoryRoutes(req, res, url, send)
