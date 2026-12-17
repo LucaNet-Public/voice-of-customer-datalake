@@ -61,6 +61,8 @@ export interface FeedbackItem {
   updated_at?: string
   /** Local synthetic submissions can include a reviewable proposal. */
   split_preview?: SplitPreview
+  split_parent_id?: string
+  split_items?: { feedback_id: string; title: string }[]
 }
 
 /** Where a CSV column goes on upload: a field, `metadata`, `ignore`, or `dimension:<key>`. */

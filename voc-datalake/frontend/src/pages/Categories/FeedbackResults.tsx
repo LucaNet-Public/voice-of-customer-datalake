@@ -1,4 +1,6 @@
 import { Download, LayoutGrid, List, SearchX, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import clsx from 'clsx'
 import { useTranslation } from 'react-i18next'
 import type { FeedbackItem } from '../../api/types'
@@ -51,17 +53,26 @@ function countCopyOf(itemCount: number, totalCount: number, isPartialWindow: boo
  * loads it is a skeleton bar, never "0 of 0".
  */
 function ResultsCountLine({
-  itemCount,
+  items,
   totalCount,
   isPartialWindow,
   hasMore,
   isLoading,
-}: Readonly<{ itemCount: number; totalCount: number; isPartialWindow: boolean; hasMore: boolean; isLoading: boolean }>) {
+}: Readonly<{ items: FeedbackItem[]; totalCount: number; isPartialWindow: boolean; hasMore: boolean; isLoading: boolean }>) {
   const { t } = useTranslation('categories')
   if (isLoading) {
     return <span data-testid="results-count-skeleton" aria-hidden="true" className="block h-4 w-32 mt-1 rounded-sm bg-bg-hover animate-pulse" />
   }
+  const itemCount = items.length
   const copy = countCopyOf(itemCount, totalCount, isPartialWindow, hasMore)
+  if (copy === 'allShown' && items.some(item => item.split_parent_id)) {
+    const submissions = new Set(items.map(item => item.split_parent_id ?? item.feedback_id)).size
+    return (
+      <p className="text-xs sm:text-sm text-muted">
+        {itemCount} feedback {itemCount === 1 ? 'item' : 'items'} from {submissions} {submissions === 1 ? 'submission' : 'submissions'}
+      </p>
+    )
+  }
   return (
     <p className={clsx('text-xs sm:text-sm', copy === 'truncated' ? 'text-warn' : 'text-muted')}>
       {t(`results.${copy}`, { count: itemCount, total: totalCount })}
@@ -121,15 +132,20 @@ export function FeedbackResults({
   subcategory = null,
 }: FeedbackResultsProps) {
   const { t } = useTranslation(['common', 'categories'])
+  const results = useRef<HTMLDivElement>(null)
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!feedbackLoading && hash === '#feedback-results') results.current?.scrollIntoView()
+  }, [feedbackLoading, hash])
   return (
-    <div className="card">
+    <div ref={results} id="feedback-results" className="card scroll-mt-20">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 sm:mb-4">
         <div className="min-w-0">
           <h2 className="text-base sm:text-lg font-semibold tracking-tight text-text-strong">
             {t('categories:feedbackResults')}
           </h2>
           <ResultsCountLine
-            itemCount={filteredFeedback.length}
+            items={filteredFeedback}
             totalCount={totalCount}
             isPartialWindow={isPartialWindow}
             hasMore={hasMore}

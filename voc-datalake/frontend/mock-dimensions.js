@@ -96,6 +96,16 @@ const SEED = {
 
 /** Stamp the first fixture items with dimensions / tags / a policy (once, at startup). */
 export function seedDimensionFixtures(feedback) {
+  if (feedback.some(item => item.split_preview) && !state.dimensions.some(d => d.key === 'triage')) {
+    state.dimensions.push({
+      key: 'triage', label: 'Triage', infer: false,
+      values: [
+        { name: 'new', label: 'New' },
+        { name: 'in_review', label: 'In review' },
+        { name: 'resolved', label: 'Resolved' },
+      ],
+    });
+  }
   for (const item of feedback) {
     const seed = SEED[item.feedback_id];
     if (!seed) continue;

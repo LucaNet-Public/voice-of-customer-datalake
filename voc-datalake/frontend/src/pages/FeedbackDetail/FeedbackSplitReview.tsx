@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { Check, Pencil, RotateCcw } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Pencil, RotateCcw } from 'lucide-react'
+import { invalidateFeedbackData } from '../../api/invalidateFeedbackData'
 import { apiErrorFor } from '../../api/client'
 import type { SplitPreview } from '../../api/feedbackSchema'
 
@@ -23,7 +24,7 @@ function movePassage(grouping: Grouping, position: number, destination: string):
   }
 }
 
-async function validateReview(sample: string, revision: string, grouping: Grouping) {
+async function saveReview(sample: string, revision: string, grouping: Grouping) {
   // The dev proxy always targets the local mock, even when VoC has a configured remote API.
   const response = await fetch(`/api/dev/feedback-split-preview?sample=${encodeURIComponent(sample)}`, {
     method: 'POST',
@@ -42,12 +43,10 @@ interface ReviewProps {
 export default function FeedbackSplitReview({ id, preview, children }: ReviewProps) {
   const [draft, setDraft] = useState(preview.grouping)
   const [editing, setEditing] = useState(false)
+  const client = useQueryClient()
   const review = useMutation({
-    mutationFn: (grouping: Grouping) => validateReview(id, preview.revision, grouping),
-    onSuccess: (_result, grouping) => {
-      setDraft(grouping)
-      setEditing(false)
-    },
+    mutationFn: (grouping: Grouping) => saveReview(id, preview.revision, grouping),
+    onSuccess: () => invalidateFeedbackData(client),
   })
 
   function update(grouping: Grouping) {
@@ -63,14 +62,13 @@ export default function FeedbackSplitReview({ id, preview, children }: ReviewPro
   }
 
   const count = draft.titles.length
-  const status = review.isSuccess ? 'reviewed' : 'proposed'
   return (
     <section className="mb-6 space-y-3" aria-label="Feedback split review">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold text-text-strong" aria-live="polite">
-          {count === 1 ? 'One feedback item' : `${count} ${status} items from one submission`}
+          {count === 1 ? 'One feedback item' : `${count} proposed items from one submission`}
         </h2>
-        <span className="text-xs text-muted">Synthetic preview · Changes last until you close this review</span>
+        <span className="text-xs text-muted">Synthetic preview · Changes last until the local server restarts</span>
       </div>
       <fieldset disabled={review.isPending} className="min-w-0 space-y-3">
         {draft.titles.map((title, index) => {
@@ -115,24 +113,16 @@ export default function FeedbackSplitReview({ id, preview, children }: ReviewPro
           )
         })}
         <div className="flex flex-wrap gap-2 items-center">
-          {review.isSuccess ? (
-            <span role="status" className="text-sm text-ok inline-flex items-center gap-1">
-              <Check size={16} aria-hidden="true" /> {count === 1 ? 'Kept together in preview' : 'Split accepted in preview'}
-            </span>
-          ) : (
-            <>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => review.mutate(draft)}>
-                {review.isPending ? 'Checking…' : 'Accept grouping'}
-              </button>
-              {!editing && (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>
-                  <Pencil size={14} aria-hidden="true" /> Edit grouping
-                </button>
-              )}
-              {count > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={keepTogether}>Keep as one item</button>}
-            </>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => review.mutate(draft)}>
+            {review.isPending ? 'Checking…' : 'Accept grouping'}
+          </button>
+          {!editing && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(true)}>
+              <Pencil size={14} aria-hidden="true" /> Edit grouping
+            </button>
           )}
-          {(editing || review.isSuccess) && (
+          {count > 1 && <button type="button" className="btn btn-ghost btn-sm" onClick={keepTogether}>Keep as one item</button>}
+          {editing && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
               update(preview.grouping)
               setEditing(false)

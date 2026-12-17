@@ -8,6 +8,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Inbox } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { retryOnceUnlessNotFound } from '../../api/apiErrorStatus'
 import { useTranslation } from 'react-i18next'
@@ -78,9 +79,36 @@ export function ReviewDetailCard({ feedback: stored, level, onOpenTag, radarBran
   const ours = onOpenTag !== undefined
   // Scrape artefacts (`\.`, `\*`, stray `**`) are cleaned for display only; nothing is written back.
   const feedback = cleanFeedbackText(stored)
+  if (ours && feedback.split_items) {
+    const Heading = level
+    return (
+      <div className="card">
+        <Heading className="text-xl font-semibold text-text-strong">Original submission · {feedback.source_platform}</Heading>
+        <p className="mt-4 mb-2 font-medium">{feedback.split_items.length} feedback items from this submission</p>
+        <ol className="mb-3 space-y-2 list-decimal pl-5">
+          {feedback.split_items.map(item => (
+            <li key={item.feedback_id}>
+              <Link to={`/feedback/${item.feedback_id}`} className="text-accent-text underline break-words">{item.title}</Link>
+            </li>
+          ))}
+        </ol>
+        <Link className="inline-block text-sm text-accent-text underline mb-6"
+          to={`/categories?source=${encodeURIComponent(feedback.source_platform)}#feedback-results`}>
+          View {feedback.source_platform} items in Categories
+        </Link>
+        <OriginalTextSection feedback={feedback} />
+      </div>
+    )
+  }
   return (
     <div className="card">
       <FeedbackHeader feedback={feedback} level={level} radarBrand={radarBrand} />
+      {feedback.split_parent_id && (
+        <div className="mb-4">
+          <p className="text-lg font-semibold break-words">{feedback.title}</p>
+          <Link to={`/feedback/${feedback.split_parent_id}`} className="text-sm text-accent-text underline">Original submission</Link>
+        </div>
+      )}
       <RatingDisplay rating={feedback.rating} />
       {import.meta.env.DEV && ours && stored.split_preview ? (
         <FeedbackSplitReview key={stored.split_preview.revision} id={stored.feedback_id} preview={stored.split_preview}>
@@ -125,7 +153,7 @@ export default function FeedbackDetailContent({ id, variant, back }: FeedbackDet
   const similar = useQuery({
     queryKey: ['feedback-similar', id],
     queryFn: () => api.getSimilarFeedback(id, 8),
-    enabled: enabled && showSimilar,
+    enabled: enabled && showSimilar && !feedback?.split_items,
   })
 
   if (isLoading) return <LoadingSpinner />
@@ -135,14 +163,14 @@ export default function FeedbackDetailContent({ id, variant, back }: FeedbackDet
     <>
       {back}
       <ReviewDetailCard feedback={feedback} level={variant === 'page' ? 'h1' : 'h2'} onOpenTag={openRoute} />
-      <SimilarFeedbackSection
+      {!feedback.split_items && <SimilarFeedbackSection
         activeTab={showSimilar ? 'similar' : 'details'}
         onToggle={() => setShowSimilar((open) => !open)}
         similarItems={similar.data?.items}
         isLoading={similar.isLoading}
         isError={similar.isError}
         inModal={variant === 'modal'}
-      />
+      />}
     </>
   )
 }

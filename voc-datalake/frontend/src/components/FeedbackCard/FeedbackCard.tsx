@@ -67,6 +67,7 @@ function CompactCard({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
       <div className="flex items-start gap-2">
         <SourceIcon platform={feedback.source_platform} size={18} className="flex-shrink-0 mt-0.5 text-accent-text" />
         <div className="flex-1 min-w-0">
+          {feedback.split_parent_id && <p className="font-semibold break-words">{feedback.title}</p>}
           <p className="text-sm text-text line-clamp-2">{cleanReviewText(feedback.original_text)}</p>
           <div className="flex flex-wrap items-center gap-2 mt-1">
             {feedback.urgency === 'high' && (
@@ -136,7 +137,17 @@ function CardContent({ feedback }: Readonly<{ feedback: FeedbackItem }>) {
 
   return (
     <>
+      {feedback.split_parent_id && (
+        <h3 className="mb-1 font-semibold text-text-strong break-words">
+          <ReviewLink feedbackId={feedback.feedback_id} className="hover:underline focus-ring">{feedback.title}</ReviewLink>
+        </h3>
+      )}
       <p className="text-sm sm:text-base text-text mb-3 line-clamp-3 hyphens-auto [overflow-wrap:break-word]">{feedback.original_text}</p>
+      {feedback.split_parent_id && (
+        <ReviewLink feedbackId={feedback.split_parent_id} className="inline-block mb-3 text-sm text-accent-text hover:underline focus-ring">
+          Original submission
+        </ReviewLink>
+      )}
 
       {showQuote && (
         <blockquote className="border-l-2 border-accent/30 pl-3 mb-3 text-xs sm:text-sm text-text italic">

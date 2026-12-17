@@ -111,8 +111,12 @@ Start VoC with `npm run dev` and open **Categories**. With the Python developmen
 installed, the local mock API loads four synthetic Pendo and shared inbox submissions into the
 feedback list. The two multi-topic records show **2 proposed items**. Open either review to see
 the proposed titles and supporting passages. Edit the grouping, accept it, or keep the submission
-together. The preview checks the decision against the source revision and discards it when the
-review closes. The single-topic and ambiguous examples open as ordinary reviews.
+together. The local mock checks the source revision and passages before replacing an accepted
+submission in Categories with one card per item. Each has its own title, passages, fixture
+classification, sentiment and editable triage state. **Original submission** links back to the
+complete text and the other items. The original stays out of the list and search results.
+Decisions survive a browser refresh and reset when the mock server restarts. Single-topic
+and ambiguous examples open as ordinary reviews. No live feedback is changed.
 
 The local mock uses `voc-datalake/.venv/bin/python`. Set `VOC_SPLIT_PREVIEW_PYTHON` before
 starting VoC to use a Python environment from another checkout.

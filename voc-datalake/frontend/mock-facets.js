@@ -120,7 +120,8 @@ export function facetedMetric(metric, params, items, { keepSingleCategory = fals
   if (filter.error) return { __status: 400, body: { success: false, error: filter.error } };
   const { category, ...others } = filter.lists;
   const onlyOneCategory = category.length === 1 && Object.values(others).every((values) => values.length === 0);
-  if (!filter.active || (keepSingleCategory && onlyOneCategory)) return null;
+  // The static totals describe the original corpus, before any accepted splits.
+  if ((!filter.active || (keepSingleCategory && onlyOneCategory)) && !items.some(item => item.split_parent_id)) return null;
   const raw = params?.get('days');
   const asked = raw === null || raw === undefined || raw.trim() === '' ? DEFAULT_WINDOW_DAYS : Number(raw);
   const days = Number.isFinite(asked) ? asked : DEFAULT_WINDOW_DAYS;

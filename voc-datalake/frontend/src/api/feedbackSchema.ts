@@ -60,6 +60,12 @@ const splitPreviewSchema = z.object({
 
 export type SplitPreview = z.infer<typeof splitPreviewSchema>
 
+const previewId = z.string().regex(/^[a-z0-9-]{1,128}$/u)
+const splitLinks = z.object({
+  split_parent_id: previewId.optional(),
+  split_items: z.array(z.object({ feedback_id: previewId, title: z.string().min(1) })).min(2).max(8).optional(),
+})
+
 /** Match quotes in order, allowing only whitespace between them, as in the processor. */
 function matchesSubmission(text: string, preview: SplitPreview): boolean {
   const end = preview.grouping.passages.reduce((cursor, { quote }) => {
@@ -127,8 +133,12 @@ function emptyAsUndefined(map: Record<string, string>): Record<string, string> |
 /** Normalize a single raw feedback item, coercing numeric fields. */
 export function normalizeFeedbackItem(raw: unknown): FeedbackItem {
   const item = FeedbackItemSchema.parse(raw)
-  if (import.meta.env.DEV && item.pii_policy !== 'summary_only'
-    && typeof raw === 'object' && raw !== null && 'split_preview' in raw) {
+  if (!import.meta.env.DEV || item.pii_policy === 'summary_only' || typeof raw !== 'object' || raw === null) return item
+  if ('split_parent_id' in raw || 'split_items' in raw) {
+    const links = splitLinks.safeParse(raw)
+    if (links.success) return { ...item, ...links.data }
+  }
+  if ('split_preview' in raw) {
     const proposal = splitPreviewSchema.safeParse(raw.split_preview)
     if (proposal.success && matchesSubmission(item.original_text, proposal.data)) {
       return { ...item, split_preview: proposal.data }

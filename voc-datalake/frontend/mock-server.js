@@ -27,7 +27,7 @@ import { handleParticipantsRoutes } from './mock-participants.js';
 import { handleFeatureRequestRoutes } from './mock-feature-requests.js';
 import { handleDataQualityRoutes, stampBands } from './mock-data-quality.js';
 import { handleFeedbackCatalogueRoutes } from './mock-feedback-catalogue.js';
-import { handleFeedbackSplitPreview, splitPreviewFeedback } from './mock-feedback-split-preview.js';
+import { handleFeedbackSplitPreview, originalSubmission, splitPreviewFeedback } from './mock-feedback-split-preview.js';
 import { handlePersonaRoutes } from './mock-personas.js';
 import { radarBrandError } from './mock-radar-brands.js';
 import {
@@ -3634,7 +3634,8 @@ const server = http.createServer((req, res) => {
   // Handle feedback by ID
   if (req.method === 'GET' && url.pathname.startsWith('/feedback/') && url.pathname !== '/feedback/urgent' && url.pathname !== '/feedback/problems' && url.pathname !== '/feedback/entities' && url.pathname !== '/feedback/access') {
     const id = url.pathname.split('/')[2];
-    const item = mockFeedback.find(f => f.feedback_id === id && scopeAdmits(f.category));
+    const item = mockFeedback.find(f => f.feedback_id === id && scopeAdmits(f.category))
+      ?? originalSubmission(id, pilotFeedback, mockFeedback);
     if (item) {
       sendJson(res, 200, item);
     } else {

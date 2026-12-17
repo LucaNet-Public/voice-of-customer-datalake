@@ -47,6 +47,17 @@ function renderWithRouter(ui: React.ReactElement) {
 
 describe('FeedbackResults', () => {
   describe('header display', () => {
+    it('links each accepted item separately and counts the shared submission once', () => {
+      const items = ['CSV error', 'Contractor sign-in'].map((title, index) => feedbackItem({
+        title, feedback_id: `pendo-multi-${index + 1}`, split_parent_id: 'pendo-multi',
+      }))
+      renderWithRouter(<FeedbackResults {...defaultProps} filteredFeedback={items} />)
+      expect(screen.getByText('2 feedback items from 1 submission')).toBeVisible()
+      expect(screen.getByRole('link', { name: 'CSV error' })).toHaveAttribute('href', '/?review=pendo-multi-1')
+      expect(screen.getByRole('link', { name: 'Contractor sign-in' })).toHaveAttribute('href', '/?review=pendo-multi-2')
+      expect(screen.getAllByRole('link', { name: 'Original submission' })).toHaveLength(2)
+    })
+
     it('says the count once, in words, when everything is shown', () => {
       renderWithRouter(<FeedbackResults {...defaultProps} totalCount={2} />)
       expect(screen.getByText('2 reviews')).toBeInTheDocument()
