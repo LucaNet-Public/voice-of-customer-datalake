@@ -105,6 +105,32 @@ already stored. A duplicate is skipped (`DuplicatesSkipped`). Two kinds of messa
 stored item in place instead: an issue-tracker item whose content changed (`github_issues`), and a
 CSV dataset row the uploader confirmed as an update ([csv-import.md](csv-import.md)).
 
+### Local feedback split preview
+
+Run the pilot from `voc-datalake/` with the development environment installed.
+
+```bash
+.venv/bin/python scripts/feedback-split-preview.py pendo-multi > preview.json
+.venv/bin/python scripts/feedback-split-preview.py pendo-multi --review preview.json
+```
+
+The preview accepts only built-in synthetic samples. Choose `pendo-multi`, `pendo-single`,
+`inbox-multi`, or `inbox-ambiguous`. By default it uses a recorded fixture grouping and runs offline.
+It has no connection to the ingest queue, feedback store, or aggregates.
+
+Edit `grouping` in the preview JSON before passing it to `--review`. The position of a title in the
+list gives its one-based topic number. Reassign quotes to move them, combine topic numbers to merge
+them, or replace a quote with consecutive exact quotes to split it. Keep the quotes in source order.
+Set `grouping` to `{"titles": [], "passages": []}` to keep the whole submission. The review requires
+the same fixture revision and calculates fresh passage offsets from the original text.
+
+To evaluate the model, pass `--model-id` with a Bedrock model available to your configured AWS profile
+and region. That mode sends one synthetic submission to Bedrock. The JSON reports latency, token usage,
+and the model ID used. Use those figures to estimate per-submission model cost. In the review, record
+missed points, unwanted splits, excerpt accuracy, and the time and edits needed to reach an acceptable grouping.
+A missing or invalid model response keeps the full submission together. Live source access and review permissions
+are needed before the preview can use real feedback.
+
 ## Step 4: Language processing
 
 - **Language detection:** Amazon Comprehend detects the original language.
